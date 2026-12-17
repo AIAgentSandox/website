@@ -66,20 +66,26 @@ container in the Pod.
 
 An example tree for a node with one Guaranteed Pod and one Burstable Pod:
 
-```
-/sys/fs/cgroup/
-├── kubepods.slice/
-│   ├── kubepods-pod<UID1>.slice/           # Guaranteed Pod
-│   │   ├── cri-containerd-<ID1>.scope      # container 1
-│   │   └── cri-containerd-<ID2>.scope      # container 2
-│   ├── kubepods-burstable.slice/
-│   │   └── kubepods-burstable-pod<UID2>.slice/  # Burstable Pod
-│   │       ├── cri-containerd-<ID3>.scope
-│   │       └── cri-containerd-<ID4>.scope
-│   └── kubepods-besteffort.slice/
-├── system.slice/                           # system services
-└── user.slice/                             # user sessions
-```
+{{< mermaid >}}
+graph LR
+    root["/sys/fs/cgroup/"] --> kubepods["kubepods.slice"]
+    root --> system["system.slice<br>(system services)"]
+    root --> user["user.slice<br>(user sessions)"]
+    kubepods --> guaranteed["kubepods-pod#lt;UID1#gt;.slice<br>(Guaranteed Pod)"]
+    kubepods --> burstable["kubepods-burstable.slice"]
+    kubepods --> besteffort["kubepods-besteffort.slice"]
+    guaranteed --> c1["cri-containerd-#lt;ID1#gt;.scope<br>(container 1)"]
+    guaranteed --> c2["cri-containerd-#lt;ID2#gt;.scope<br>(container 2)"]
+    burstable --> burstablepod["kubepods-burstable-pod#lt;UID2#gt;.slice<br>(Burstable Pod)"]
+    burstablepod --> c3["cri-containerd-#lt;ID3#gt;.scope"]
+    burstablepod --> c4["cri-containerd-#lt;ID4#gt;.scope"]
+    classDef box fill:#fff,stroke:#000,stroke-width:1px,color:#000;
+    classDef k8s fill:#326ce5,stroke:#fff,stroke-width:1px,color:#fff;
+    class root,system,user,c1,c2,c3,c4 box;
+    class kubepods,guaranteed,burstable,besteffort,burstablepod k8s;
+{{< /mermaid >}}
+
+Figure 1. The cgroup hierarchy on a node with one Guaranteed Pod and one Burstable Pod.
 
 This hierarchy gives Pods the resources they requested while still allowing overcommit
 of node resources.
